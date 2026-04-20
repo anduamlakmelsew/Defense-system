@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Blue Team SOC - Attack Lab Environment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .warning {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .warning h2 {
+            color: #ffc107;
+            margin-bottom: 10px;
+        }
+        
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .app-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .app-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #4fc3f7;
+        }
+        
+        .app-card p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        
+        .app-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(45deg, #29b6f6, #0288d1);
+            transform: scale(1.05);
+        }
+        
+        .btn.secondary {
+            background: linear-gradient(45deg, #66bb6a, #4caf50);
+        }
+        
+        .btn.secondary:hover {
+            background: linear-gradient(45deg, #4caf50, #388e3c);
+        }
+        
+        .attacks-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .attacks-section h2 {
+            color: #ff7043;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .attack-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .attack-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ff7043;
+        }
+        
+        .attack-item h4 {
+            color: #ffab91;
+            margin-bottom: 10px;
+        }
+        
+        .attack-item code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #81c784;
+        }
+        
+        .status-section {
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .status-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .status-item h4 {
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+        
+        .status-online {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        
+        .status-offline {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Blue Team SOC - Attack Lab</h1>
+            <p>Safe Environment for Security Testing & Detection Validation</p>
+        </div>
+
+        <div class="warning">
+            <h2>⚠️ CONTROLLED ENVIRONMENT</h2>
+            <p>This lab runs in an isolated Docker network. All applications are intentionally vulnerable for educational purposes only.</p>
+        </div>
+
+        <div class="apps-grid">
+            <div class="app-card">
+                <h3>🧃 OWASP Juice Shop</h3>
+                <p>Modern web application with OWASP Top 10 vulnerabilities. Perfect for testing injection attacks, broken authentication, and more.</p>
+                <div class="app-links">
+                    <a href="http://localhost:3002" class="btn" target="_blank">Direct Access</a>
+                    <a href="/juice-shop/" class="btn secondary">Via Proxy</a>
+                </div>
+            </div>
+
+            <div class="app-card">
+                <h3>🕷️ DVWA</h3>
+                <p>Damn Vulnerable Web Application with configurable security levels. Great for SQL injection, XSS, and file upload testing.</p>
+                <div class="app-links">
+                    <a href="http://localhost:8080" class="btn" target="_blank">Direct Access</a>
+                    <a href="/dvwa/" class="btn secondary">Via Proxy</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="attacks-section">
+            <h2>🎯 Attack Examples</h2>
+            <div class="attack-list">
+                <div class="attack-item">
+                    <h4>SQL Injection</h4>
+                    <p>Test payload: <code>' OR '1'='1</code></p>
+                    <p>Target: Login forms, search fields</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>Cross-Site Scripting (XSS)</h4>
+                    <p>Test payload: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code></p>
+                    <p>Target: Comment fields, search boxes</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>Brute Force</h4>
+                    <p>Multiple login attempts with common passwords</p>
+                    <p>Target: Login pages, admin panels</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>Path Traversal</h4>
+                    <p>Test payload: <code>../../../etc/passwd</code></p>
+                    <p>Target: File upload, download endpoints</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>Command Injection</h4>
+                    <p>Test payload: <code>; cat /etc/passwd</code></p>
+                    <p>Target: System command interfaces</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>File Upload</h4>
+                    <p>Upload malicious files (.php, .jsp)</p>
+                    <p>Target: File upload forms</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-section">
+            <h2>📊 System Status</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <h4>SOC Dashboard</h4>
+                    <p><a href="http://localhost:5173" class="btn" target="_blank">Open Dashboard</a></p>
+                </div>
+
+                <div class="status-item">
+                    <h4>Backend API</h4>
+                    <p><a href="http://localhost:3001/api/stats" class="btn" target="_blank">API Status</a></p>
+                </div>
+
+                <div class="status-item">
+                    <h4>Log Monitoring</h4>
+                    <p class="status-online">Active</p>
+                </div>
+
+                <div class="status-item">
+                    <h4>Detection Engine</h4>
+                    <p class="status-online">Running</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple status checking
+        async function checkStatus() {
+            try {
+                const response = await fetch('http://localhost:3001/api/stats');
+                if (response.ok) {
+                    console.log('✅ SOC Backend is running');
+                } else {
+                    console.log('⚠️ SOC Backend may be down');
+                }
+            } catch (error) {
+                console.log('❌ Cannot connect to SOC Backend');
+            }
+        }
+
+        // Check status on load
+        checkStatus();
+        
+        // Refresh status every 30 seconds
+        setInterval(checkStatus, 30000);
+    </script>
+</body>
+</html>

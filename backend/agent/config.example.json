@@ -1,0 +1,28 @@
+{
+  "backend_url": "http://localhost:3001",
+  "agent_id": "log-collector-production",
+  "batch_size": 20,
+  "batch_timeout": 3000,
+  "logs": [
+    {
+      "path": "/var/log/auth.log",
+      "source": "auth",
+      "optional": false
+    },
+    {
+      "path": "/var/log/syslog",
+      "source": "syslog", 
+      "optional": false
+    },
+    {
+      "path": "/var/log/nginx/access.log",
+      "source": "nginx",
+      "optional": true
+    },
+    {
+      "path": "/var/log/apache2/access.log",
+      "source": "nginx",
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: blueteam-db
+    environment:
+      POSTGRES_DB: blueteam
+      POSTGRES_USER: blueteam
+      POSTGRES_PASSWORD: blueteam123
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blueteam"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: blueteam-backend
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: blueteam
+      DB_USER: blueteam
+      DB_PASSWORD: blueteam123
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: blueteam-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  agent-1:
+    build: ./agent
+    container_name: blueteam-agent-1
+    environment:
+      AGENT_ID: agent-web-server-01
+      BACKEND_URL: http://backend:4000
+      AUTH_LOG: /var/log/auth.log
+      WEB_LOG: /var/log/nginx/access.log
+      SYS_LOG: /var/log/syslog
+      POLL_INTERVAL: 3000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  agent-2:
+    build: ./agent
+    container_name: blueteam-agent-2
+    environment:
+      AGENT_ID: agent-db-server-02
+      BACKEND_URL: http://backend:4000
+      AUTH_LOG: /var/log/auth.log
+      WEB_LOG: /var/log/nginx/access.log
+      SYS_LOG: /var/log/syslog
+      POLL_INTERVAL: 3000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  agent-3:
+    build: ./agent
+    container_name: blueteam-agent-3
+    environment:
+      AGENT_ID: agent-app-server-03
+      BACKEND_URL: http://backend:4000
+      AUTH_LOG: /var/log/auth.log
+      WEB_LOG: /var/log/nginx/access.log
+      SYS_LOG: /var/log/syslog
+      POLL_INTERVAL: 3000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ═══════════════════════════════════════════════════════════════
+  # VULNERABLE APPLICATIONS - ATTACK LAB ENVIRONMENT
+  # ═══════════════════════════════════════════════════════════════
+
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    container_name: juice-shop-lab
+    ports:
+      - "3002:3000"
+    environment:
+      NODE_ENV: unsafe  # Enable all vulnerabilities
+    volumes:
+      - juice-logs:/var/log/nginx
+    restart: unless-stopped
+    networks:
+      - lab-network
+      - default
+
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: dvwa-lab
+    ports:
+      - "8080:80"
+    environment:
+      MYSQL_HOSTNAME: dvwa-db
+      MYSQL_DATABASE: dvwa
+      MYSQL_USERNAME: dvwa
+      MYSQL_PASSWORD: dvwa123
+      MYSQL_ROOT_PASSWORD: dvwa123
+      RECAPTCHA_PRIV_KEY: ""
+      RECAPTCHA_PUB_KEY: ""
+    volumes:
+      - dvwa-logs:/var/log/apache2
+    depends_on:
+      - dvwa-db
+    restart: unless-stopped
+    networks:
+      - lab-network
+      - default
+
+  dvwa-db:
+    image: mariadb:10.6
+    container_name: dvwa-db
+    environment:
+      MYSQL_ROOT_PASSWORD: dvwa123
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: dvwa123
+    volumes:
+      - dvwa-data:/var/lib/mysql
+    restart: unless-stopped
+    networks:
+      - lab-network
+
+  # Log aggregator for vulnerable apps
+  lab-log-collector:
+    build: ./backend/agent
+    container_name: lab-log-collector
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ./lab/config/lab-agent-config.json:/app/config/config.json
+      - juice-logs:/var/log/juice-shop:ro
+      - dvwa-logs:/var/log/dvwa:ro
+    depends_on:
+      - backend
+      - juice-shop
+      - dvwa
+    restart: unless-stopped
+    networks:
+      - lab-network
+      - default
+
+  # Nginx reverse proxy for lab apps with logging
+  lab-proxy:
+    image: nginx:alpine
+    container_name: lab-proxy
+    ports:
+      - "9000:80"  # Lab dashboard
+    volumes:
+      - ./lab/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./lab/nginx/lab.conf:/etc/nginx/conf.d/default.conf
+      - ./lab/html:/usr/share/nginx/html
+      - lab-proxy-logs:/var/log/nginx
+    depends_on:
+      - juice-shop
+      - dvwa
+    restart: unless-stopped
+    networks:
+      - lab-network
+      - default
+
+volumes:
+  pgdata:
+  juice-logs:
+  dvwa-logs:
+  dvwa-data:
+  lab-proxy-logs:
+
+networks:
+  lab-network:
+    driver: bridge
+    internal: true  # Isolated network for lab apps

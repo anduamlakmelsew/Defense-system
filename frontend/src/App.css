@@ -1,0 +1,341 @@
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-left { display: flex; align-items: center; gap: 16px; }
+
+.logo { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+
+.status-dot {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+.status-dot.online { color: var(--success); background: rgba(16,185,129,0.1); }
+.status-dot.offline { color: var(--text-muted); background: rgba(100,116,139,0.1); }
+
+.nav { display: flex; gap: 4px; }
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.nav-btn:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: var(--surface2); color: var(--accent); }
+
+.main { flex: 1; padding: 24px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* Severity badges */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.badge-critical { background: rgba(239,68,68,0.15); color: var(--critical); }
+.badge-high { background: rgba(249,115,22,0.15); color: var(--high); }
+.badge-medium { background: rgba(234,179,8,0.15); color: var(--medium); }
+.badge-low { background: rgba(34,197,94,0.15); color: var(--low); }
+
+/* Stat cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+.stat-value { font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 12px; color: var(--text-muted); }
+.stat-critical .stat-value { color: var(--critical); }
+.stat-high .stat-value { color: var(--high); }
+.stat-accent .stat-value { color: var(--accent); }
+.stat-success .stat-value { color: var(--success); }
+
+/* Alert rows */
+.alert-row {
+  display: grid;
+  grid-template-columns: 90px 130px 1fr 120px 80px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.alert-row:hover { background: var(--surface2); }
+.alert-row.acknowledged { opacity: 0.5; }
+.alert-row:last-child { border-bottom: none; }
+
+.alert-time { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+.alert-type { font-size: 12px; font-weight: 600; color: var(--text); }
+.alert-desc { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert-ip { font-size: 11px; font-family: monospace; color: var(--accent); }
+
+.btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger:hover { border-color: var(--critical); color: var(--critical); }
+
+.table-header {
+  display: grid;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.empty { text-align: center; padding: 40px; color: var(--text-muted); }
+
+/* Dashboard layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.attack-type-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.bar-label { font-size: 12px; width: 140px; color: var(--text); }
+.bar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.5s; }
+.bar-count { font-size: 11px; color: var(--text-muted); width: 30px; text-align: right; }
+
+@media (max-width: 900px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .alert-row { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Agents view layout ──────────────────────────────────────────────────── */
+.agents-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.agents-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agents-main {
+  min-width: 0;
+}
+
+/* Agent card (sidebar) */
+.agent-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  outline: none;
+}
+.agent-card:hover  { background: var(--surface2); border-color: var(--accent); }
+.agent-card.selected { border-color: var(--accent); background: var(--surface2); }
+
+.agent-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.agent-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.agent-id {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: monospace;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-alert-count {
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--border);
+  padding: 1px 7px;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+.agent-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.agent-meta-item {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-severity-bar {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sev-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.sev-critical { background: rgba(239,68,68,0.15);  color: var(--critical); }
+.sev-high     { background: rgba(249,115,22,0.15); color: var(--high);     }
+
+/* Agent detail panel */
+.agent-detail {}
+
+.agent-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.agent-detail-title {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--text);
+}
+
+.agent-detail-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.agent-detail-body {}
+
+@media (max-width: 860px) {
+  .agents-layout { grid-template-columns: 1fr; }
+}
+
+/* ── Campaigns ───────────────────────────────────────────────────────────── */
+.campaign-row {
+  display: grid;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  transition: background 0.1s;
+}
+.campaign-row:hover { background: var(--surface2); }
+
+/* ── Auth / Login ────────────────────────────────────────────────────────── */
+input[type="text"], input[type="password"], input:not([type]) {
+  outline: none;
+}
+input:focus {
+  border-color: var(--accent) !important;
+}
+
+/* ── Network Graph ───────────────────────────────────────────────────────── */
+.network-tooltip {
+  position: absolute;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Risk Panel ──────────────────────────────────────────────────────────── */
+.risk-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+/* ── Admin Panel ─────────────────────────────────────────────────────────── */
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 800px) {
+  .admin-grid { grid-template-columns: 1fr; }
+}
